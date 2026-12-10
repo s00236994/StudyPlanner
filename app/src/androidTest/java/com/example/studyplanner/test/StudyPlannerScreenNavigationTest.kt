@@ -32,7 +32,8 @@ class StudyPlannerScreenNavigationTest {
             StudyPlannerApp(
                 windowSize = WindowWidthSizeClass.Compact,
                 navController = navController
-            )        }
+            )
+        }
     }
 
     @Test
@@ -47,42 +48,54 @@ class StudyPlannerScreenNavigationTest {
     }
 
     @Test
-    fun studyPlannerNavHost_clickAssignmentCard_navigatesToDetails() {
-        navigateToDetails()
-        navController.assertCurrentRouteName(StudyPlannerScreen.AssignmentDetails.name)
+    fun studyPlannerNavHost_clickAssignmentsTab_navigatesToAssignments() {
+        composeTestRule.onNodeWithStringId(R.string.assignments).performClick()
+        navController.assertCurrentRouteName(StudyPlannerScreen.Assignments.name)
     }
 
     @Test
-    fun studyPlannerNavHost_clickEditOnDetails_navigatesToEntry() {
-        navigateToDetails()
-        composeTestRule.onNodeWithStringId(R.string.edit).performClick()
-        navController.assertCurrentRouteName(StudyPlannerScreen.AssignmentEntry.name)
-    }
-
-    @Test
-    fun studyPlannerNavHost_clickCancelOnEntry_navigatesBackToDetails() {
-        navigateToDetails()
-        composeTestRule.onNodeWithStringId(R.string.edit).performClick()
-        composeTestRule.onNodeWithStringId(R.string.cancel).performClick()
-        navController.assertCurrentRouteName(StudyPlannerScreen.AssignmentDetails.name)
-    }
-
-    @Test
-    fun studyPlannerNavHost_clickStartFocusOnDetails_navigatesToFocus() {
-        navigateToDetails()
-        composeTestRule.onNodeWithStringId(R.string.start_focus_session).performClick()
-        navController.assertCurrentRouteName(StudyPlannerScreen.Focus.name)
-    }
-
-    @Test
-    fun studyPlannerNavHost_clickBackOnDetails_navigatesToDashboard() {
-        navigateToDetails()
+    fun studyPlannerNavHost_clickBackOnAssignments_navigatesToDashboard() {
+        composeTestRule.onNodeWithStringId(R.string.assignments).performClick()
         performNavigateUp()
         navController.assertCurrentRouteName(StudyPlannerScreen.Dashboard.name)
     }
 
-    private fun navigateToDetails() {
-        composeTestRule.onNodeWithText("Lab 3 worksheet").performClick()
+    @Test
+    fun studyPlannerNavHost_clickAddOnAssignments_navigatesToAssignmentEntry() {
+        navigateToAssignmentEntry()
+        navController.assertCurrentRouteName(StudyPlannerScreen.AssignmentEntry.name)
+    }
+
+    @Test
+    fun studyPlannerNavHost_clickBackOnAssignmentEntry_navigatesToAssignments() {
+        navigateToAssignmentEntry()
+        performNavigateUp()
+        navController.assertCurrentRouteName(StudyPlannerScreen.Assignments.name)
+    }
+
+    @Test
+    fun studyPlannerNavHost_clickAddOnModules_navigatesToModuleEntry() {
+        composeTestRule.onNodeWithStringId(R.string.modules).performClick()
+        val addModuleText = composeTestRule.activity.getString(R.string.add_module)
+        composeTestRule.onNodeWithContentDescription(addModuleText).performClick()
+        navController.assertCurrentRouteName(StudyPlannerScreen.ModuleEntry.name)
+    }
+
+    @Test
+    fun studyPlannerNavHost_clickFocusTab_navigatesToGeneralFocus() {
+        composeTestRule.onNodeWithStringId(R.string.focus).performClick()
+        navController.assertCurrentRouteName("${StudyPlannerScreen.Focus.name}/{assignmentId}")
+        val generalStudyText = composeTestRule.activity.getString(
+            R.string.studying_title,
+            composeTestRule.activity.getString(R.string.general_study)
+        )
+        composeTestRule.onNodeWithText(generalStudyText).assertExists()
+    }
+
+    private fun navigateToAssignmentEntry() {
+        composeTestRule.onNodeWithStringId(R.string.assignments).performClick()
+        val addAssignmentText = composeTestRule.activity.getString(R.string.add_assignment)
+        composeTestRule.onNodeWithContentDescription(addAssignmentText).performClick()
     }
 
     private fun performNavigateUp() {
