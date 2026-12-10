@@ -55,6 +55,7 @@
     <string name="place_phone_face_down">Place phone face down to start</string>
     <string name="pause">Pause</string>
     <string name="timer_running">Focusing. Keep going!</string>
+    <string name="paused_phone_picked_up">Paused. Phone picked up</string>
 
     <!-- Screen titles -->
     <string name="dashboard">Dashboard</string>

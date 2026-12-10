@@ -35,6 +35,8 @@ class FocusViewModel(
             )
 
     private var startTime = 0L
+    private var lightTotal = 0f
+    private var lightReadings = 0
 
     fun startTimer() {
         if (_uiState.value.secondsLeft > 0) {
@@ -61,8 +63,38 @@ class FocusViewModel(
         }
     }
 
+    fun onAccelerometerChanged(z: Float) {
+        val faceDown = z < FACE_DOWN_LIMIT
+        val currentState = _uiState.value
+
+        if (faceDown == currentState.isFaceDown) {
+            return
+        }
+
+        _uiState.update { it.copy(isFaceDown = faceDown) }
+
+        if (faceDown) {
+            startTimer()
+        } else if (currentState.isRunning) {
+            _uiState.update {
+                it.copy(isRunning = false, distractions = it.distractions + 1)
+            }
+        }
+    }
+
+    fun onLightChanged(lux: Float) {
+        if (_uiState.value.isRunning) {
+            lightTotal += lux
+            lightReadings++
+        }
+        _uiState.update {
+            it.copy(lightLevel = lux.toInt(), showLightWarning = lux < DARK_LIMIT)
+        }
+    }
+
     suspend fun saveSession() {
         val minutesStudied = (FOCUS_SECONDS - _uiState.value.secondsLeft) / 60
+        val averageLux = if (lightReadings > 0) lightTotal / lightReadings else 0f
         if (minutesStudied > 0) {
             studyPlannerRepository.insertStudySession(
                 StudySession(
@@ -70,7 +102,7 @@ class FocusViewModel(
                     startTime = startTime,
                     durationMinutes = minutesStudied,
                     distractions = _uiState.value.distractions,
-                    averageLux = 0f
+                    averageLux = averageLux
                 )
             )
         }
@@ -79,5 +111,7 @@ class FocusViewModel(
     companion object {
         private const val TIMEOUT_MILLIS = 5_000L
         private const val FOCUS_SECONDS = 25 * 60
+        private const val FACE_DOWN_LIMIT = -8f
+        private const val DARK_LIMIT = 50f
     }
 }

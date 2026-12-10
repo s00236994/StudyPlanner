@@ -1,5 +1,10 @@
 package com.example.studyplanner
 
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,12 +29,14 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -366,6 +373,47 @@ fun StudyPlannerApp(
                     val assignmentTitle by focusViewModel.assignmentTitle.collectAsState()
                     val coroutineScope = rememberCoroutineScope()
 
+                    val sensorManager = LocalContext.current
+                        .getSystemService(Context.SENSOR_SERVICE) as SensorManager
+
+                    DisposableEffect(Unit) {
+                        val listener = object : SensorEventListener {
+
+                            override fun onSensorChanged(event: SensorEvent) {
+                                when (event.sensor.type) {
+                                    Sensor.TYPE_ACCELEROMETER -> {
+                                        focusViewModel.onAccelerometerChanged(event.values[2])
+                                    }
+                                    Sensor.TYPE_LIGHT -> {
+                                        focusViewModel.onLightChanged(event.values[0])
+                                    }
+                                }
+                            }
+
+                            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+                        }
+
+                        sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensor ->
+                            sensorManager.registerListener(
+                                listener,
+                                sensor,
+                                SensorManager.SENSOR_DELAY_NORMAL
+                            )
+                        }
+
+                        sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)?.let { sensor ->
+                            sensorManager.registerListener(
+                                listener,
+                                sensor,
+                                SensorManager.SENSOR_DELAY_NORMAL
+                            )
+                        }
+
+                        onDispose {
+                            sensorManager.unregisterListener(listener)
+                        }
+                    }
+
                     LaunchedEffect(focusUiState.isRunning) {
                         while (focusUiState.isRunning) {
                             delay(1000)
@@ -382,12 +430,14 @@ fun StudyPlannerApp(
                         timerText = formatTime(focusUiState.secondsLeft),
                         statusText = if (focusUiState.isRunning) {
                             stringResource(R.string.timer_running)
+                        } else if (focusUiState.distractions > 0) {
+                            stringResource(R.string.paused_phone_picked_up)
                         } else {
                             stringResource(R.string.place_phone_face_down)
                         },
                         distractions = focusUiState.distractions,
-                        lightLevel = 320,
-                        showLightWarning = false,
+                        lightLevel = focusUiState.lightLevel,
+                        showLightWarning = focusUiState.showLightWarning,
                         modifier = Modifier.fillMaxSize(),
                         isLandscape = navigationType == StudyPlannerNavigationType.NAVIGATION_RAIL,
                         isRunning = focusUiState.isRunning,
