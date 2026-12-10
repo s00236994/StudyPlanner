@@ -44,6 +44,7 @@ import com.example.studyplanner.ui.AppViewModelProvider
 import com.example.studyplanner.ui.StudyPlannerViewModel
 import com.example.studyplanner.ui.assignment.AssignmentDetailsScreen
 import com.example.studyplanner.ui.assignment.AssignmentDetailsViewModel
+import com.example.studyplanner.ui.assignment.AssignmentEditScreen
 import com.example.studyplanner.ui.assignment.AssignmentEntryScreen
 import com.example.studyplanner.ui.assignment.AssignmentList
 import com.example.studyplanner.ui.assignment.toAssignment
@@ -64,6 +65,7 @@ enum class StudyPlannerScreen(@StringRes val title: Int) {
     Assignments(title = R.string.assignments),
     AssignmentDetails(title = R.string.assignment_details),
     AssignmentEntry(title = R.string.add_assignment),
+    AssignmentEdit(title = R.string.edit_assignment),
     Modules(title = R.string.modules),
     ModuleEntry(title = R.string.add_module),
     Focus(title = R.string.focus_session)
@@ -169,6 +171,7 @@ fun StudyPlannerApp(
     val route = backStackEntry?.destination?.route
     val currentScreen = when (route) {
         "AssignmentDetails/{assignmentId}" -> StudyPlannerScreen.AssignmentDetails
+        "AssignmentEdit/{assignmentId}" -> StudyPlannerScreen.AssignmentEdit
         else -> StudyPlannerScreen.valueOf(route ?: StudyPlannerScreen.Dashboard.name)
     }
 
@@ -287,7 +290,7 @@ fun StudyPlannerApp(
                             navController.navigate(StudyPlannerScreen.Focus.name)
                         },
                         onEditButtonClicked = {
-                            navController.navigate(StudyPlannerScreen.AssignmentEntry.name)
+                            navController.navigate("${StudyPlannerScreen.AssignmentEdit.name}/${assignment.id}")
                         },
                         onDoneButtonClicked = { detailsViewModel.markAsDone() },
                         onDeleteButtonClicked = {
@@ -300,6 +303,17 @@ fun StudyPlannerApp(
                 }
                 composable(route = StudyPlannerScreen.AssignmentEntry.name) {
                     AssignmentEntryScreen(
+                        navigateBack = { navController.navigateUp() },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                composable(
+                    route = "${StudyPlannerScreen.AssignmentEdit.name}/{${AssignmentDetailsViewModel.ASSIGNMENT_ID_ARG}}",
+                    arguments = listOf(navArgument(AssignmentDetailsViewModel.ASSIGNMENT_ID_ARG) {
+                        type = NavType.IntType
+                    })
+                ) {
+                    AssignmentEditScreen(
                         navigateBack = { navController.navigateUp() },
                         modifier = Modifier.fillMaxSize()
                     )

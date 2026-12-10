@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.studyplanner.StudyPlannerApplication
 import com.example.studyplanner.ui.assignment.AssignmentDetailsViewModel
+import com.example.studyplanner.ui.assignment.AssignmentEditViewModel
 import com.example.studyplanner.ui.assignment.AssignmentEntryViewModel
 import com.example.studyplanner.ui.home.HomeViewModel
 import com.example.studyplanner.ui.module.ModuleEntryViewModel
@@ -28,6 +29,12 @@ object AppViewModelProvider {
         }
         initializer {
             AssignmentDetailsViewModel(
+                this.createSavedStateHandle(),
+                studyPlannerApplication().container.studyPlannerRepository
+            )
+        }
+        initializer {
+            AssignmentEditViewModel(
                 this.createSavedStateHandle(),
                 studyPlannerApplication().container.studyPlannerRepository
             )
