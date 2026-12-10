@@ -22,7 +22,11 @@ abstract class StudyPlannerDatabase : RoomDatabase() {
 
         fun getDatabase(context: Context): StudyPlannerDatabase {
             return Instance ?: synchronized(this) {
-                Room.databaseBuilder(context, StudyPlannerDatabase::class.java, "study_planner_database")
+                Room.databaseBuilder(
+                    context,
+                    StudyPlannerDatabase::class.java,
+                    "study_planner_database"
+                )
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { Instance = it }

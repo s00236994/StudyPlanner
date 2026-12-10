@@ -248,7 +248,8 @@ fun StudyPlannerApp(
                 modifier = Modifier.weight(1f)
             ) {
                 composable(route = StudyPlannerScreen.Dashboard.name) {
-                    val homeViewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                    val homeViewModel: HomeViewModel =
+                        viewModel(factory = AppViewModelProvider.Factory)
                     val homeUiState by homeViewModel.homeUiState.collectAsState()
                     val modulesUiState by homeViewModel.modulesUiState.collectAsState()
                     val focusMinutes by homeViewModel.focusMinutes.collectAsState()
@@ -263,7 +264,8 @@ fun StudyPlannerApp(
                     )
                 }
                 composable(route = StudyPlannerScreen.Assignments.name) {
-                    val homeViewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                    val homeViewModel: HomeViewModel =
+                        viewModel(factory = AppViewModelProvider.Factory)
                     val homeUiState by homeViewModel.homeUiState.collectAsState()
                     val modulesUiState by homeViewModel.modulesUiState.collectAsState()
                     AssignmentList(
@@ -284,7 +286,8 @@ fun StudyPlannerApp(
                         type = NavType.IntType
                     })
                 ) {
-                    val detailsViewModel: AssignmentDetailsViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                    val detailsViewModel: AssignmentDetailsViewModel =
+                        viewModel(factory = AppViewModelProvider.Factory)
                     val detailsUiState by detailsViewModel.uiState.collectAsState()
                     val modulesUiState by detailsViewModel.modulesUiState.collectAsState()
                     val coroutineScope = rememberCoroutineScope()
@@ -331,7 +334,8 @@ fun StudyPlannerApp(
                     )
                 }
                 composable(route = StudyPlannerScreen.Modules.name) {
-                    val modulesViewModel: ModulesViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                    val modulesViewModel: ModulesViewModel =
+                        viewModel(factory = AppViewModelProvider.Factory)
                     val modulesUiState by modulesViewModel.modulesUiState.collectAsState()
                     ModulesScreen(
                         modules = modulesUiState.moduleList,
@@ -368,7 +372,8 @@ fun StudyPlannerApp(
                         type = NavType.IntType
                     })
                 ) {
-                    val focusViewModel: FocusViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                    val focusViewModel: FocusViewModel =
+                        viewModel(factory = AppViewModelProvider.Factory)
                     val focusUiState by focusViewModel.uiState.collectAsState()
                     val assignmentTitle by focusViewModel.assignmentTitle.collectAsState()
                     val coroutineScope = rememberCoroutineScope()
@@ -384,6 +389,7 @@ fun StudyPlannerApp(
                                     Sensor.TYPE_ACCELEROMETER -> {
                                         focusViewModel.onAccelerometerChanged(event.values[2])
                                     }
+
                                     Sensor.TYPE_LIGHT -> {
                                         focusViewModel.onLightChanged(event.values[0])
                                     }

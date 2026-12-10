@@ -18,7 +18,8 @@ class OfflineStudyPlannerRepository(
 
     override suspend fun updateModule(module: Module) = moduleDao.update(module)
 
-    override fun getAllAssignmentsStream(): Flow<List<Assignment>> = assignmentDao.getAllAssignments()
+    override fun getAllAssignmentsStream(): Flow<List<Assignment>> =
+        assignmentDao.getAllAssignments()
 
     override fun getAssignmentStream(id: Int): Flow<Assignment?> = assignmentDao.getAssignment(id)
 
@@ -28,9 +29,11 @@ class OfflineStudyPlannerRepository(
 
     override suspend fun updateAssignment(assignment: Assignment) = assignmentDao.update(assignment)
 
-    override fun getAllStudySessionsStream(): Flow<List<StudySession>> = studySessionDao.getAllStudySessions()
+    override fun getAllStudySessionsStream(): Flow<List<StudySession>> =
+        studySessionDao.getAllStudySessions()
 
-    override suspend fun insertStudySession(studySession: StudySession) = studySessionDao.insert(studySession)
+    override suspend fun insertStudySession(studySession: StudySession) =
+        studySessionDao.insert(studySession)
 
     override fun getFocusMinutesSinceStream(since: Long): Flow<Int?> =
         studySessionDao.getFocusMinutesSince(since)

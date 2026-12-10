@@ -39,9 +39,10 @@ class StudyPlannerDaoTest {
     @Before
     fun createDb() {
         val context: Context = ApplicationProvider.getApplicationContext()
-        studyPlannerDatabase = Room.inMemoryDatabaseBuilder(context, StudyPlannerDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
+        studyPlannerDatabase =
+            Room.inMemoryDatabaseBuilder(context, StudyPlannerDatabase::class.java)
+                .allowMainThreadQueries()
+                .build()
         moduleDao = studyPlannerDatabase.moduleDao()
         assignmentDao = studyPlannerDatabase.assignmentDao()
         studySessionDao = studyPlannerDatabase.studySessionDao()

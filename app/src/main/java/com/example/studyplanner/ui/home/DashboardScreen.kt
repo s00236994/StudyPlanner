@@ -51,7 +51,7 @@ fun DashboardScreen(
                 assignment = assignment,
                 moduleName = modules.find { it.id == assignment.moduleId }?.name ?: "",
                 modifier = Modifier.padding(8.dp),
-                onClick = {onAssignmentClick(assignment) }
+                onClick = { onAssignmentClick(assignment) }
             )
         }
         item {
@@ -62,7 +62,7 @@ fun DashboardScreen(
                 assignment = assignment,
                 moduleName = modules.find { it.id == assignment.moduleId }?.name ?: "",
                 modifier = Modifier.padding(8.dp),
-                onClick = {onAssignmentClick(assignment) }
+                onClick = { onAssignmentClick(assignment) }
 
             )
         }

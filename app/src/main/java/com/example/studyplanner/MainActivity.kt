@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             StudyPlannerTheme {
                 val windowSize = calculateWindowSizeClass(this)
-                    StudyPlannerApp(windowSize = windowSize.widthSizeClass)
+                StudyPlannerApp(windowSize = windowSize.widthSizeClass)
             }
         }
     }

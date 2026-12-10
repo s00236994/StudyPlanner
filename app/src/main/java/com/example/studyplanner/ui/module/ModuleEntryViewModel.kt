@@ -7,7 +7,8 @@ import androidx.lifecycle.ViewModel
 import com.example.studyplanner.data.Module
 import com.example.studyplanner.data.StudyPlannerRepository
 
-class ModuleEntryViewModel(private val studyPlannerRepository: StudyPlannerRepository) : ViewModel() {
+class ModuleEntryViewModel(private val studyPlannerRepository: StudyPlannerRepository) :
+    ViewModel() {
 
     var moduleUiState by mutableStateOf(ModuleUiState())
         private set
