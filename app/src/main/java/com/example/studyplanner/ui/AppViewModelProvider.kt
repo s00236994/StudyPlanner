@@ -5,12 +5,16 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.studyplanner.StudyPlannerApplication
+import com.example.studyplanner.ui.module.ModuleEntryViewModel
 import com.example.studyplanner.ui.module.ModulesViewModel
 
 object AppViewModelProvider {
     val Factory = viewModelFactory {
         initializer {
             ModulesViewModel(studyPlannerApplication().container.studyPlannerRepository)
+        }
+        initializer {
+            ModuleEntryViewModel(studyPlannerApplication().container.studyPlannerRepository)
         }
     }
 }

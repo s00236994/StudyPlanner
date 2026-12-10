@@ -47,6 +47,7 @@ import com.example.studyplanner.ui.focus.FocusScreen
 import com.example.studyplanner.ui.focus.FocusViewModel
 import com.example.studyplanner.ui.focus.formatTime
 import com.example.studyplanner.ui.home.DashboardScreen
+import com.example.studyplanner.ui.module.ModuleEntryScreen
 import com.example.studyplanner.ui.module.ModulesScreen
 import com.example.studyplanner.ui.module.ModulesViewModel
 import com.example.studyplanner.ui.utils.StudyPlannerNavigationType
@@ -58,6 +59,7 @@ enum class StudyPlannerScreen(@StringRes val title: Int) {
     AssignmentDetails(title = R.string.assignment_details),
     AssignmentEntry(title = R.string.add_assignment),
     Modules(title = R.string.modules),
+    ModuleEntry(title = R.string.add_module),
     Focus(title = R.string.focus_session)
 }
 
@@ -274,6 +276,15 @@ fun StudyPlannerApp(
                     val modulesUiState by modulesViewModel.modulesUiState.collectAsState()
                     ModulesScreen(
                         modules = modulesUiState.moduleList,
+                        modifier = Modifier.fillMaxSize(),
+                        onAddModuleClick = {
+                            navController.navigate(StudyPlannerScreen.ModuleEntry.name)
+                        }
+                    )
+                }
+                composable(route = StudyPlannerScreen.ModuleEntry.name) {
+                    ModuleEntryScreen(
+                        navigateBack = { navController.navigateUp() },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
