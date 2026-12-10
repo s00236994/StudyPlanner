@@ -1,7 +1,8 @@
 package com.example.studyplanner.ui.assignment
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -25,6 +26,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,6 +42,8 @@ fun AssignmentDetailsScreen(
     moduleName: String,
     modifier: Modifier = Modifier,
     isLandscape: Boolean = false,
+    photo: Bitmap? = null,
+    onPhotoCaptured: (Bitmap) -> Unit = {},
     onStartFocusButtonClicked: () -> Unit = {},
     onEditButtonClicked: () -> Unit = {},
     onDoneButtonClicked: () -> Unit = {},
@@ -54,6 +59,8 @@ fun AssignmentDetailsScreen(
             horizontalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             DetailsPhoto(
+                photo = photo,
+                onPhotoCaptured = onPhotoCaptured,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -79,9 +86,11 @@ fun AssignmentDetailsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             DetailsPhoto(
+                photo = photo,
+                onPhotoCaptured = onPhotoCaptured,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp)
+                    .height(300.dp)
             )
             DetailsInfo(
                 assignment = assignment,
@@ -106,13 +115,53 @@ fun AssignmentDetailsScreen(
 }
 
 @Composable
-fun DetailsPhoto(modifier: Modifier = Modifier) {
+fun DetailsPhoto(
+    photo: Bitmap?,
+    onPhotoCaptured: (Bitmap) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var showCamera by rememberSaveable { mutableStateOf(false) }
+
     Card(modifier = modifier) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(text = stringResource(R.string.no_photo_yet))
+        if (showCamera) {
+            AssignmentCamera(
+                onPhotoCaptured = {
+                    onPhotoCaptured(it)
+                    showCamera = false
+                },
+                onCancel = { showCamera = false },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(8.dp)
+            )
+        } else if (photo != null) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    bitmap = photo.asImageBitmap(),
+                    contentDescription = stringResource(R.string.assignment_photo),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                )
+                TextButton(onClick = { showCamera = true }) {
+                    Text(text = stringResource(R.string.retake_photo))
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(text = stringResource(R.string.no_photo_yet))
+                Button(onClick = { showCamera = true }) {
+                    Text(text = stringResource(R.string.take_photo))
+                }
+            }
         }
     }
 }

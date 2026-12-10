@@ -74,4 +74,13 @@
     <string name="no_modules">No modules yet. Tap + to add one.</string>
     <string name="edit_module">Edit Module</string>
     <string name="delete_module_question">Are you sure you want to delete this module?</string>
+
+    <!-- Camera -->
+    <string name="take_photo">Take photo</string>
+    <string name="retake_photo">Retake photo</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="camera_permission_denied">Camera permission denied</string>
+    <string name="camera_unavailable">Camera unavailable</string>
+    <string name="photo_capture_failed">Photo capture failed</string>
+    <string name="assignment_photo">Assignment photo</string>
 </resources>

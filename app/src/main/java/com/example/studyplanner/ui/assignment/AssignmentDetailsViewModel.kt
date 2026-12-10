@@ -11,6 +11,10 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import android.graphics.Bitmap
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 class AssignmentDetailsViewModel(
     savedStateHandle: SavedStateHandle,
@@ -18,6 +22,13 @@ class AssignmentDetailsViewModel(
 ) : ViewModel() {
 
     private val assignmentId: Int = checkNotNull(savedStateHandle[ASSIGNMENT_ID_ARG])
+
+    var photo by mutableStateOf<Bitmap?>(null)
+        private set
+
+    fun updatePhoto(bitmap: Bitmap) {
+        photo = bitmap
+    }
 
     val uiState: StateFlow<AssignmentDetailsUiState> =
         studyPlannerRepository.getAssignmentStream(assignmentId)

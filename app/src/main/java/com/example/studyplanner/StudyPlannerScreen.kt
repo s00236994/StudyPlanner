@@ -289,6 +289,8 @@ fun StudyPlannerApp(
                             .find { it.id == assignment.moduleId }?.name ?: "",
                         modifier = Modifier.fillMaxSize(),
                         isLandscape = navigationType == StudyPlannerNavigationType.NAVIGATION_RAIL,
+                        photo = detailsViewModel.photo,
+                        onPhotoCaptured = { detailsViewModel.updatePhoto(it) },
                         onStartFocusButtonClicked = {
                             navController.navigate("${StudyPlannerScreen.Focus.name}/${assignment.id}")
                         },
