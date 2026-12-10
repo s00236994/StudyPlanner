@@ -4,35 +4,86 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import androidx.lifecycle.viewModelScope
+import com.example.studyplanner.data.Assignment
+import com.example.studyplanner.data.StudyPlannerRepository
+import com.example.studyplanner.ui.module.ModulesUiState
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
-class AssignmentEntryViewModel : ViewModel() {
+class AssignmentEntryViewModel(private val studyPlannerRepository: StudyPlannerRepository) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AssignmentEntryUiState())
-    val uiState: StateFlow<AssignmentEntryUiState> = _uiState.asStateFlow()
-
-    var title by mutableStateOf("")
+    var assignmentUiState by mutableStateOf(AssignmentUiState())
         private set
 
-    var notes by mutableStateOf("")
-        private set
+    val modulesUiState: StateFlow<ModulesUiState> =
+        studyPlannerRepository.getAllModulesStream().map { ModulesUiState(it) }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(TIMEOUT_MILLIS),
+                initialValue = ModulesUiState()
+            )
 
-    fun updateTitle(newTitle: String) {
-        title = newTitle
+    fun updateUiState(assignmentDetails: AssignmentDetails) {
+        assignmentUiState = AssignmentUiState(
+            assignmentDetails = assignmentDetails,
+            isEntryValid = validateInput(assignmentDetails)
+        )
     }
 
-    fun updateNotes(newNotes: String) {
-        notes = newNotes
-    }
-
-    fun saveAssignment(): Boolean {
-        val isValid = title.isNotBlank()
-        _uiState.update { currentState ->
-            currentState.copy(isTitleError = !isValid)
+    suspend fun saveAssignment() {
+        if (validateInput()) {
+            studyPlannerRepository.insertAssignment(assignmentUiState.assignmentDetails.toAssignment())
         }
-        return isValid
+    }
+
+    private fun validateInput(uiState: AssignmentDetails = assignmentUiState.assignmentDetails): Boolean {
+        return with(uiState) {
+            title.isNotBlank() && moduleId != 0 && dueDate != 0L
+        }
+    }
+
+    companion object {
+        private const val TIMEOUT_MILLIS = 5_000L
     }
 }
+
+data class AssignmentUiState(
+    val assignmentDetails: AssignmentDetails = AssignmentDetails(),
+    val isEntryValid: Boolean = false
+)
+
+data class AssignmentDetails(
+    val id: Int = 0,
+    val moduleId: Int = 0,
+    val title: String = "",
+    val dueDate: Long = 0L,
+    val priority: String = "Medium",
+    val status: String = "To do",
+    val notes: String = "",
+    val photoPath: String? = null
+)
+
+fun AssignmentDetails.toAssignment(): Assignment = Assignment(
+    id = id,
+    moduleId = moduleId,
+    title = title,
+    dueDate = dueDate,
+    priority = priority,
+    status = status,
+    notes = notes,
+    photoPath = photoPath
+)
+
+fun Assignment.toAssignmentDetails(): AssignmentDetails = AssignmentDetails(
+    id = id,
+    moduleId = moduleId,
+    title = title,
+    dueDate = dueDate,
+    priority = priority,
+    status = status,
+    notes = notes,
+    photoPath = photoPath
+)

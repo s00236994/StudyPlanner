@@ -245,6 +245,9 @@ fun StudyPlannerApp(
                         onAssignmentClick = {
                             viewModel.selectAssignment(it)
                             navController.navigate(StudyPlannerScreen.AssignmentDetails.name)
+                        },
+                        onAddAssignmentClick = {
+                            navController.navigate(StudyPlannerScreen.AssignmentEntry.name)
                         }
                     )
                 }
@@ -266,9 +269,8 @@ fun StudyPlannerApp(
                 }
                 composable(route = StudyPlannerScreen.AssignmentEntry.name) {
                     AssignmentEntryScreen(
-                        modifier = Modifier.fillMaxSize(),
-                        onCancelButtonClicked = { navController.navigateUp() },
-                        onSaveButtonClicked = { navController.navigateUp() }
+                        navigateBack = { navController.navigateUp() },
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
                 composable(route = StudyPlannerScreen.Modules.name) {

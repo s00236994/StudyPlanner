@@ -1,11 +1,16 @@
 package com.example.studyplanner.ui.assignment
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,34 +31,49 @@ fun AssignmentList(
     assignments: List<Assignment>,
     modules: List<Module>,
     modifier: Modifier = Modifier,
-    onAssignmentClick: (Assignment) -> Unit = {}
+    onAssignmentClick: (Assignment) -> Unit = {},
+    onAddAssignmentClick: () -> Unit = {}
 ) {
-    if (assignments.isEmpty()) {
-        Column(
-            modifier = modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = stringResource(R.string.no_assignments_yet),
-                style = MaterialTheme.typography.titleLarge
-            )
-            Text(
-                text = stringResource(R.string.tap_plus_to_add),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-    } else {
-        LazyColumn(modifier = modifier) {
-            items(assignments) { assignment ->
-                val moduleName = modules.find { it.id == assignment.moduleId }?.name ?: ""
-                AssignmentCard(
-                    assignment = assignment,
-                    moduleName = moduleName,
-                    modifier = Modifier.padding(8.dp),
-                    onClick = { onAssignmentClick(assignment)}
+    Box(modifier = modifier) {
+        if (assignments.isEmpty()) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = stringResource(R.string.no_assignments_yet),
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Text(
+                    text = stringResource(R.string.tap_plus_to_add),
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
+        } else {
+            LazyColumn {
+                items(assignments) { assignment ->
+                    val moduleName = modules.find { it.id == assignment.moduleId }?.name ?: ""
+                    AssignmentCard(
+                        assignment = assignment,
+                        moduleName = moduleName,
+                        modifier = Modifier.padding(8.dp),
+                        onClick = { onAssignmentClick(assignment) }
+                    )
+                }
+            }
+        }
+        FloatingActionButton(
+            onClick = onAddAssignmentClick,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = stringResource(R.string.add_assignment)
+            )
         }
     }
 }

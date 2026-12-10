@@ -33,6 +33,11 @@
     <string name="notes_optional">Notes (optional)</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
+    <string name="module">Module</string>
+    <string name="priority">Priority</string>
+    <string name="due_date">Due date</string>
+    <string name="pick_due_date">Pick a due date</string>
+    <string name="ok">OK</string>
 
     <!-- Focus session -->
     <string name="studying_title">Studying: %s</string>
