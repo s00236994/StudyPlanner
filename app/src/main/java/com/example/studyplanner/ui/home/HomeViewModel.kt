@@ -28,8 +28,18 @@ class HomeViewModel(studyPlannerRepository: StudyPlannerRepository) : ViewModel(
                 initialValue = ModulesUiState()
             )
 
+    val focusMinutes: StateFlow<Int> =
+        studyPlannerRepository.getFocusMinutesSinceStream(System.currentTimeMillis() - ONE_WEEK_MILLIS)
+            .map { it ?: 0 }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(TIMEOUT_MILLIS),
+                initialValue = 0
+            )
+
     companion object {
         private const val TIMEOUT_MILLIS = 5_000L
+        private const val ONE_WEEK_MILLIS = 7 * 86_400_000L
     }
 }
 

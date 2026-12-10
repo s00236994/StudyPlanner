@@ -244,10 +244,11 @@ fun StudyPlannerApp(
                     val homeViewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
                     val homeUiState by homeViewModel.homeUiState.collectAsState()
                     val modulesUiState by homeViewModel.modulesUiState.collectAsState()
+                    val focusMinutes by homeViewModel.focusMinutes.collectAsState()
                     DashboardScreen(
                         assignments = homeUiState.assignmentList,
                         modules = modulesUiState.moduleList,
-                        focusMinutes = 275,
+                        focusMinutes = focusMinutes,
                         modifier = Modifier.fillMaxSize(),
                         onAssignmentClick = {
                             viewModel.selectAssignment(it)

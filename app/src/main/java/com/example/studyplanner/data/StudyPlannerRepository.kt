@@ -18,4 +18,5 @@ interface StudyPlannerRepository {
 
     fun getAllStudySessionsStream(): Flow<List<StudySession>>
     suspend fun insertStudySession(studySession: StudySession)
+    fun getFocusMinutesSinceStream(since: Long): Flow<Int?>
 }

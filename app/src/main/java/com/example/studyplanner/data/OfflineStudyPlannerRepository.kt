@@ -31,4 +31,7 @@ class OfflineStudyPlannerRepository(
     override fun getAllStudySessionsStream(): Flow<List<StudySession>> = studySessionDao.getAllStudySessions()
 
     override suspend fun insertStudySession(studySession: StudySession) = studySessionDao.insert(studySession)
+
+    override fun getFocusMinutesSinceStream(since: Long): Flow<Int?> =
+        studySessionDao.getFocusMinutesSince(since)
 }
