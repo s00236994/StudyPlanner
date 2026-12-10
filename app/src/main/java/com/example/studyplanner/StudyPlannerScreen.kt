@@ -27,22 +27,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.studyplanner.data.Datasource
+import androidx.navigation.navArgument
 import com.example.studyplanner.ui.AppViewModelProvider
 import com.example.studyplanner.ui.StudyPlannerViewModel
 import com.example.studyplanner.ui.assignment.AssignmentDetailsScreen
+import com.example.studyplanner.ui.assignment.AssignmentDetailsViewModel
 import com.example.studyplanner.ui.assignment.AssignmentEntryScreen
 import com.example.studyplanner.ui.assignment.AssignmentList
+import com.example.studyplanner.ui.assignment.toAssignment
 import com.example.studyplanner.ui.focus.FocusScreen
 import com.example.studyplanner.ui.focus.FocusViewModel
 import com.example.studyplanner.ui.focus.formatTime
@@ -53,6 +57,7 @@ import com.example.studyplanner.ui.module.ModulesScreen
 import com.example.studyplanner.ui.module.ModulesViewModel
 import com.example.studyplanner.ui.utils.StudyPlannerNavigationType
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 enum class StudyPlannerScreen(@StringRes val title: Int) {
     Dashboard(title = R.string.dashboard),
@@ -161,9 +166,11 @@ fun StudyPlannerApp(
     }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentScreen = StudyPlannerScreen.valueOf(
-        backStackEntry?.destination?.route ?: StudyPlannerScreen.Dashboard.name
-    )
+    val route = backStackEntry?.destination?.route
+    val currentScreen = when (route) {
+        "AssignmentDetails/{assignmentId}" -> StudyPlannerScreen.AssignmentDetails
+        else -> StudyPlannerScreen.valueOf(route ?: StudyPlannerScreen.Dashboard.name)
+    }
 
     val navigationItemContentList = listOf(
         NavigationItemContent(
@@ -237,7 +244,7 @@ fun StudyPlannerApp(
                         modifier = Modifier.fillMaxSize(),
                         onAssignmentClick = {
                             viewModel.selectAssignment(it)
-                            navController.navigate(StudyPlannerScreen.AssignmentDetails.name)
+                            navController.navigate("${StudyPlannerScreen.AssignmentDetails.name}/${it.id}")
                         }
                     )
                 }
@@ -251,18 +258,28 @@ fun StudyPlannerApp(
                         modifier = Modifier.fillMaxSize(),
                         onAssignmentClick = {
                             viewModel.selectAssignment(it)
-                            navController.navigate(StudyPlannerScreen.AssignmentDetails.name)
+                            navController.navigate("${StudyPlannerScreen.AssignmentDetails.name}/${it.id}")
                         },
                         onAddAssignmentClick = {
                             navController.navigate(StudyPlannerScreen.AssignmentEntry.name)
                         }
                     )
                 }
-                composable(route = StudyPlannerScreen.AssignmentDetails.name) {
-                    val assignment = uiState.selectedAssignment
+                composable(
+                    route = "${StudyPlannerScreen.AssignmentDetails.name}/{${AssignmentDetailsViewModel.ASSIGNMENT_ID_ARG}}",
+                    arguments = listOf(navArgument(AssignmentDetailsViewModel.ASSIGNMENT_ID_ARG) {
+                        type = NavType.IntType
+                    })
+                ) {
+                    val detailsViewModel: AssignmentDetailsViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                    val detailsUiState by detailsViewModel.uiState.collectAsState()
+                    val modulesUiState by detailsViewModel.modulesUiState.collectAsState()
+                    val coroutineScope = rememberCoroutineScope()
+                    val assignment = detailsUiState.assignmentDetails.toAssignment()
+
                     AssignmentDetailsScreen(
                         assignment = assignment,
-                        moduleName = Datasource().loadModules()
+                        moduleName = modulesUiState.moduleList
                             .find { it.id == assignment.moduleId }?.name ?: "",
                         modifier = Modifier.fillMaxSize(),
                         isLandscape = navigationType == StudyPlannerNavigationType.NAVIGATION_RAIL,
@@ -271,6 +288,13 @@ fun StudyPlannerApp(
                         },
                         onEditButtonClicked = {
                             navController.navigate(StudyPlannerScreen.AssignmentEntry.name)
+                        },
+                        onDoneButtonClicked = { detailsViewModel.markAsDone() },
+                        onDeleteButtonClicked = {
+                            coroutineScope.launch {
+                                detailsViewModel.deleteAssignment()
+                                navController.navigateUp()
+                            }
                         }
                     )
                 }

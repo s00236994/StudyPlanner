@@ -21,7 +21,7 @@ interface AssignmentDao {
     suspend fun delete(assignment: Assignment)
 
     @Query("SELECT * from assignments WHERE id = :id")
-    fun getAssignment(id: Int): Flow<Assignment>
+    fun getAssignment(id: Int): Flow<Assignment?>
 
     @Query("SELECT * from assignments ORDER BY dueDate ASC")
     fun getAllAssignments(): Flow<List<Assignment>>

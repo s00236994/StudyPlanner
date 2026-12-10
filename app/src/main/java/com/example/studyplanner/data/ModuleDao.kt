@@ -21,7 +21,7 @@ interface ModuleDao {
     suspend fun delete(module: Module)
 
     @Query("SELECT * from modules WHERE id = :id")
-    fun getModule(id: Int): Flow<Module>
+    fun getModule(id: Int): Flow<Module?>
 
     @Query("SELECT * from modules ORDER BY code ASC")
     fun getAllModules(): Flow<List<Module>>
