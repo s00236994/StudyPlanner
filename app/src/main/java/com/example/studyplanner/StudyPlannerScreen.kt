@@ -38,6 +38,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.studyplanner.data.Datasource
+import com.example.studyplanner.ui.AppViewModelProvider
 import com.example.studyplanner.ui.StudyPlannerViewModel
 import com.example.studyplanner.ui.assignment.AssignmentDetailsScreen
 import com.example.studyplanner.ui.assignment.AssignmentEntryScreen
@@ -47,6 +48,7 @@ import com.example.studyplanner.ui.focus.FocusViewModel
 import com.example.studyplanner.ui.focus.formatTime
 import com.example.studyplanner.ui.home.DashboardScreen
 import com.example.studyplanner.ui.module.ModulesScreen
+import com.example.studyplanner.ui.module.ModulesViewModel
 import com.example.studyplanner.ui.utils.StudyPlannerNavigationType
 import kotlinx.coroutines.delay
 
@@ -268,8 +270,10 @@ fun StudyPlannerApp(
                     )
                 }
                 composable(route = StudyPlannerScreen.Modules.name) {
+                    val modulesViewModel: ModulesViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                    val modulesUiState by modulesViewModel.modulesUiState.collectAsState()
                     ModulesScreen(
-                        modules = Datasource().loadModules(),
+                        modules = modulesUiState.moduleList,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
