@@ -53,6 +53,8 @@ import com.example.studyplanner.ui.focus.FocusViewModel
 import com.example.studyplanner.ui.focus.formatTime
 import com.example.studyplanner.ui.home.DashboardScreen
 import com.example.studyplanner.ui.home.HomeViewModel
+import com.example.studyplanner.ui.module.ModuleEditScreen
+import com.example.studyplanner.ui.module.ModuleEditViewModel
 import com.example.studyplanner.ui.module.ModuleEntryScreen
 import com.example.studyplanner.ui.module.ModulesScreen
 import com.example.studyplanner.ui.module.ModulesViewModel
@@ -68,6 +70,7 @@ enum class StudyPlannerScreen(@StringRes val title: Int) {
     AssignmentEdit(title = R.string.edit_assignment),
     Modules(title = R.string.modules),
     ModuleEntry(title = R.string.add_module),
+    ModuleEdit(title = R.string.edit_module),
     Focus(title = R.string.focus_session)
 }
 
@@ -172,6 +175,7 @@ fun StudyPlannerApp(
     val currentScreen = when (route) {
         "AssignmentDetails/{assignmentId}" -> StudyPlannerScreen.AssignmentDetails
         "AssignmentEdit/{assignmentId}" -> StudyPlannerScreen.AssignmentEdit
+        "ModuleEdit/{moduleId}" -> StudyPlannerScreen.ModuleEdit
         else -> StudyPlannerScreen.valueOf(route ?: StudyPlannerScreen.Dashboard.name)
     }
 
@@ -326,11 +330,26 @@ fun StudyPlannerApp(
                         modifier = Modifier.fillMaxSize(),
                         onAddModuleClick = {
                             navController.navigate(StudyPlannerScreen.ModuleEntry.name)
-                        }
+                        },
+                        onEditModuleClick = {
+                            navController.navigate("${StudyPlannerScreen.ModuleEdit.name}/${it.id}")
+                        },
+                        onDeleteModuleClick = { modulesViewModel.deleteModule(it) }
                     )
                 }
                 composable(route = StudyPlannerScreen.ModuleEntry.name) {
                     ModuleEntryScreen(
+                        navigateBack = { navController.navigateUp() },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                composable(
+                    route = "${StudyPlannerScreen.ModuleEdit.name}/{${ModuleEditViewModel.MODULE_ID_ARG}}",
+                    arguments = listOf(navArgument(ModuleEditViewModel.MODULE_ID_ARG) {
+                        type = NavType.IntType
+                    })
+                ) {
+                    ModuleEditScreen(
                         navigateBack = { navController.navigateUp() },
                         modifier = Modifier.fillMaxSize()
                     )

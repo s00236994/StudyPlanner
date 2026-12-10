@@ -10,6 +10,7 @@ import com.example.studyplanner.ui.assignment.AssignmentDetailsViewModel
 import com.example.studyplanner.ui.assignment.AssignmentEditViewModel
 import com.example.studyplanner.ui.assignment.AssignmentEntryViewModel
 import com.example.studyplanner.ui.home.HomeViewModel
+import com.example.studyplanner.ui.module.ModuleEditViewModel
 import com.example.studyplanner.ui.module.ModuleEntryViewModel
 import com.example.studyplanner.ui.module.ModulesViewModel
 
@@ -35,6 +36,12 @@ object AppViewModelProvider {
         }
         initializer {
             AssignmentEditViewModel(
+                this.createSavedStateHandle(),
+                studyPlannerApplication().container.studyPlannerRepository
+            )
+        }
+        initializer {
+            ModuleEditViewModel(
                 this.createSavedStateHandle(),
                 studyPlannerApplication().container.studyPlannerRepository
             )
