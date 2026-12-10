@@ -33,7 +33,6 @@
     <!-- Assignment entry -->
     <string name="add_assignment">Add assignment</string>
     <string name="title">Title</string>
-    <string name="title_required">Title is required</string>
     <string name="notes_optional">Notes (optional)</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
@@ -56,6 +55,7 @@
     <string name="pause">Pause</string>
     <string name="timer_running">Focusing. Keep going!</string>
     <string name="paused_phone_picked_up">Paused. Phone picked up</string>
+    <string name="focus_sessions_summary">%d sessions, %d minutes in total</string>
 
     <!-- Screen titles -->
     <string name="dashboard">Dashboard</string>

@@ -8,6 +8,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyplanner.data.StudyPlannerRepository
+import com.example.studyplanner.data.StudySession
 import com.example.studyplanner.ui.module.ModulesUiState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +47,14 @@ class AssignmentDetailsViewModel(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(TIMEOUT_MILLIS),
                 initialValue = ModulesUiState()
+            )
+
+    val studySessions: StateFlow<List<StudySession>> =
+        studyPlannerRepository.getStudySessionsForAssignmentStream(assignmentId)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(TIMEOUT_MILLIS),
+                initialValue = listOf()
             )
 
     fun markAsDone() {

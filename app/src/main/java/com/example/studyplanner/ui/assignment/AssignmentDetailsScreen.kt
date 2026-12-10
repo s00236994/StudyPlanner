@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.example.studyplanner.R
 import com.example.studyplanner.data.Assignment
 import com.example.studyplanner.data.Datasource
+import com.example.studyplanner.data.StudySession
 import com.example.studyplanner.ui.theme.StudyPlannerTheme
 
 @Composable
@@ -44,6 +45,7 @@ fun AssignmentDetailsScreen(
     isLandscape: Boolean = false,
     photo: Bitmap? = null,
     onPhotoCaptured: (Bitmap) -> Unit = {},
+    studySessions: List<StudySession> = listOf(),
     onStartFocusButtonClicked: () -> Unit = {},
     onEditButtonClicked: () -> Unit = {},
     onDoneButtonClicked: () -> Unit = {},
@@ -69,6 +71,7 @@ fun AssignmentDetailsScreen(
                 assignment = assignment,
                 moduleName = moduleName,
                 onStartFocusButtonClicked = onStartFocusButtonClicked,
+                studySessions = studySessions,
                 onEditButtonClicked = onEditButtonClicked,
                 onDoneButtonClicked = onDoneButtonClicked,
                 onDeleteButtonClicked = { deleteConfirmationRequired = true },
@@ -95,6 +98,7 @@ fun AssignmentDetailsScreen(
             DetailsInfo(
                 assignment = assignment,
                 moduleName = moduleName,
+                studySessions = studySessions,
                 onStartFocusButtonClicked = onStartFocusButtonClicked,
                 onEditButtonClicked = onEditButtonClicked,
                 onDoneButtonClicked = onDoneButtonClicked,
@@ -170,6 +174,7 @@ fun DetailsPhoto(
 fun DetailsInfo(
     assignment: Assignment,
     moduleName: String,
+    studySessions: List<StudySession>,
     onStartFocusButtonClicked: () -> Unit,
     onEditButtonClicked: () -> Unit,
     onDoneButtonClicked: () -> Unit,
@@ -220,10 +225,25 @@ fun DetailsInfo(
             text = stringResource(R.string.focus_sessions),
             style = MaterialTheme.typography.titleMedium
         )
-        Text(
-            text = stringResource(R.string.no_focus_sessions_yet),
-            style = MaterialTheme.typography.bodyMedium
-        )
+        if (studySessions.isEmpty()) {
+            Text(
+                text = stringResource(R.string.no_focus_sessions_yet),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        } else {
+            var totalMinutes = 0
+            for (session in studySessions) {
+                totalMinutes += session.durationMinutes
+            }
+            Text(
+                text = stringResource(
+                    R.string.focus_sessions_summary,
+                    studySessions.size,
+                    totalMinutes
+                ),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
 
         Button(
             onClick = onStartFocusButtonClicked,

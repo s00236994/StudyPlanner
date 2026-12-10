@@ -17,4 +17,7 @@ interface StudySessionDao {
 
     @Query("SELECT SUM(durationMinutes) FROM study_sessions WHERE startTime >= :since")
     fun getFocusMinutesSince(since: Long): Flow<Int?>
+
+    @Query("SELECT * from study_sessions WHERE assignmentId = :assignmentId ORDER BY startTime DESC")
+    fun getStudySessionsForAssignment(assignmentId: Int): Flow<List<StudySession>>
 }

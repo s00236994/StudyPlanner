@@ -292,6 +292,7 @@ fun StudyPlannerApp(
                     val modulesUiState by detailsViewModel.modulesUiState.collectAsState()
                     val coroutineScope = rememberCoroutineScope()
                     val assignment = detailsUiState.assignmentDetails.toAssignment()
+                    val studySessions by detailsViewModel.studySessions.collectAsState()
 
                     AssignmentDetailsScreen(
                         assignment = assignment,
@@ -301,6 +302,7 @@ fun StudyPlannerApp(
                         isLandscape = navigationType == StudyPlannerNavigationType.NAVIGATION_RAIL,
                         photo = detailsViewModel.photo,
                         onPhotoCaptured = { detailsViewModel.updatePhoto(it) },
+                        studySessions = studySessions,
                         onStartFocusButtonClicked = {
                             navController.navigate("${StudyPlannerScreen.Focus.name}/${assignment.id}")
                         },
