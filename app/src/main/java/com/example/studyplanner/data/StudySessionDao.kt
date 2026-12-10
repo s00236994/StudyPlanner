@@ -1,0 +1,17 @@
+package com.example.studyplanner.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface StudySessionDao {
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(studySession: StudySession)
+
+    @Query("SELECT * from study_sessions ORDER BY startTime DESC")
+    fun getAllStudySessions(): Flow<List<StudySession>>
+}
