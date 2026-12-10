@@ -44,6 +44,7 @@
     <string name="ok">OK</string>
 
     <!-- Focus session -->
+    <string name="general_study">General study</string>
     <string name="studying_title">Studying: %s</string>
     <string name="too_dark_warning">Too dark to study. Turn on a light.</string>
     <string name="distractions">Distractions</string>

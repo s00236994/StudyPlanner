@@ -41,7 +41,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.studyplanner.ui.AppViewModelProvider
-import com.example.studyplanner.ui.StudyPlannerViewModel
 import com.example.studyplanner.ui.assignment.AssignmentDetailsScreen
 import com.example.studyplanner.ui.assignment.AssignmentDetailsViewModel
 import com.example.studyplanner.ui.assignment.AssignmentEditScreen
@@ -158,10 +157,8 @@ private fun StudyPlannerNavigationRail(
 @Composable
 fun StudyPlannerApp(
     windowSize: WindowWidthSizeClass,
-    viewModel: StudyPlannerViewModel = viewModel(),
     navController: NavHostController = rememberNavController()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
 
     val navigationType = when (windowSize) {
         WindowWidthSizeClass.Compact -> StudyPlannerNavigationType.BOTTOM_NAVIGATION
@@ -176,6 +173,7 @@ fun StudyPlannerApp(
         "AssignmentDetails/{assignmentId}" -> StudyPlannerScreen.AssignmentDetails
         "AssignmentEdit/{assignmentId}" -> StudyPlannerScreen.AssignmentEdit
         "ModuleEdit/{moduleId}" -> StudyPlannerScreen.ModuleEdit
+        "Focus/{assignmentId}" -> StudyPlannerScreen.Focus
         else -> StudyPlannerScreen.valueOf(route ?: StudyPlannerScreen.Dashboard.name)
     }
 
@@ -203,8 +201,10 @@ fun StudyPlannerApp(
     )
     val onTabPressed: (StudyPlannerScreen) -> Unit = { screen ->
         navController.popBackStack(StudyPlannerScreen.Dashboard.name, inclusive = false)
-        if (screen != StudyPlannerScreen.Dashboard) {
-            navController.navigate(screen.name)
+        when (screen) {
+            StudyPlannerScreen.Dashboard -> {}
+            StudyPlannerScreen.Focus -> navController.navigate("${StudyPlannerScreen.Focus.name}/0")
+            else -> navController.navigate(screen.name)
         }
     }
     Scaffold(
@@ -251,7 +251,6 @@ fun StudyPlannerApp(
                         focusMinutes = focusMinutes,
                         modifier = Modifier.fillMaxSize(),
                         onAssignmentClick = {
-                            viewModel.selectAssignment(it)
                             navController.navigate("${StudyPlannerScreen.AssignmentDetails.name}/${it.id}")
                         }
                     )
@@ -265,7 +264,6 @@ fun StudyPlannerApp(
                         modules = modulesUiState.moduleList,
                         modifier = Modifier.fillMaxSize(),
                         onAssignmentClick = {
-                            viewModel.selectAssignment(it)
                             navController.navigate("${StudyPlannerScreen.AssignmentDetails.name}/${it.id}")
                         },
                         onAddAssignmentClick = {
@@ -292,7 +290,7 @@ fun StudyPlannerApp(
                         modifier = Modifier.fillMaxSize(),
                         isLandscape = navigationType == StudyPlannerNavigationType.NAVIGATION_RAIL,
                         onStartFocusButtonClicked = {
-                            navController.navigate(StudyPlannerScreen.Focus.name)
+                            navController.navigate("${StudyPlannerScreen.Focus.name}/${assignment.id}")
                         },
                         onEditButtonClicked = {
                             navController.navigate("${StudyPlannerScreen.AssignmentEdit.name}/${assignment.id}")
@@ -355,9 +353,16 @@ fun StudyPlannerApp(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                composable(route = StudyPlannerScreen.Focus.name) {
-                    val focusViewModel: FocusViewModel = viewModel()
+                composable(
+                    route = "${StudyPlannerScreen.Focus.name}/{${AssignmentDetailsViewModel.ASSIGNMENT_ID_ARG}}",
+                    arguments = listOf(navArgument(AssignmentDetailsViewModel.ASSIGNMENT_ID_ARG) {
+                        type = NavType.IntType
+                    })
+                ) {
+                    val focusViewModel: FocusViewModel = viewModel(factory = AppViewModelProvider.Factory)
                     val focusUiState by focusViewModel.uiState.collectAsState()
+                    val assignmentTitle by focusViewModel.assignmentTitle.collectAsState()
+                    val coroutineScope = rememberCoroutineScope()
 
                     LaunchedEffect(focusUiState.isRunning) {
                         while (focusUiState.isRunning) {
@@ -367,7 +372,11 @@ fun StudyPlannerApp(
                     }
 
                     FocusScreen(
-                        assignmentTitle = uiState.selectedAssignment.title,
+                        assignmentTitle = if (assignmentTitle == "") {
+                            stringResource(R.string.general_study)
+                        } else {
+                            assignmentTitle
+                        },
                         timerText = formatTime(focusUiState.secondsLeft),
                         statusText = if (focusUiState.isRunning) {
                             stringResource(R.string.timer_running)
@@ -384,7 +393,10 @@ fun StudyPlannerApp(
                         onPauseButtonClicked = { focusViewModel.pauseTimer() },
                         onFinishButtonClicked = {
                             focusViewModel.pauseTimer()
-                            navController.navigateUp()
+                            coroutineScope.launch {
+                                focusViewModel.saveSession()
+                                navController.navigateUp()
+                            }
                         }
                     )
                 }

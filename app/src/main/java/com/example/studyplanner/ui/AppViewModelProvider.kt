@@ -9,6 +9,7 @@ import com.example.studyplanner.StudyPlannerApplication
 import com.example.studyplanner.ui.assignment.AssignmentDetailsViewModel
 import com.example.studyplanner.ui.assignment.AssignmentEditViewModel
 import com.example.studyplanner.ui.assignment.AssignmentEntryViewModel
+import com.example.studyplanner.ui.focus.FocusViewModel
 import com.example.studyplanner.ui.home.HomeViewModel
 import com.example.studyplanner.ui.module.ModuleEditViewModel
 import com.example.studyplanner.ui.module.ModuleEntryViewModel
@@ -42,6 +43,12 @@ object AppViewModelProvider {
         }
         initializer {
             ModuleEditViewModel(
+                this.createSavedStateHandle(),
+                studyPlannerApplication().container.studyPlannerRepository
+            )
+        }
+        initializer {
+            FocusViewModel(
                 this.createSavedStateHandle(),
                 studyPlannerApplication().container.studyPlannerRepository
             )
