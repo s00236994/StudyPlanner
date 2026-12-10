@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyplanner.data.Assignment
+import com.example.studyplanner.data.ReminderRepository
 import com.example.studyplanner.data.StudyPlannerRepository
 import com.example.studyplanner.ui.module.ModulesUiState
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,7 +14,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-class AssignmentEntryViewModel(private val studyPlannerRepository: StudyPlannerRepository) : ViewModel() {
+class AssignmentEntryViewModel(
+    private val studyPlannerRepository: StudyPlannerRepository,
+    private val reminderRepository: ReminderRepository
+) : ViewModel() {
 
     var assignmentUiState by mutableStateOf(AssignmentUiState())
         private set
@@ -36,8 +40,10 @@ class AssignmentEntryViewModel(private val studyPlannerRepository: StudyPlannerR
     suspend fun saveAssignment() {
         if (validateInput()) {
             studyPlannerRepository.insertAssignment(assignmentUiState.assignmentDetails.toAssignment())
+            reminderRepository.scheduleReminder(assignmentUiState.assignmentDetails.title)
         }
     }
+
 
     private fun validateInput(uiState: AssignmentDetails = assignmentUiState.assignmentDetails): Boolean {
         return with(uiState) {

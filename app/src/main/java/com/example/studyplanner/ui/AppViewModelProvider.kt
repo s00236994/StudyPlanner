@@ -24,7 +24,10 @@ object AppViewModelProvider {
             ModuleEntryViewModel(studyPlannerApplication().container.studyPlannerRepository)
         }
         initializer {
-            AssignmentEntryViewModel(studyPlannerApplication().container.studyPlannerRepository)
+            AssignmentEntryViewModel(
+                studyPlannerApplication().container.studyPlannerRepository,
+                studyPlannerApplication().container.reminderRepository
+            )
         }
         initializer {
             HomeViewModel(studyPlannerApplication().container.studyPlannerRepository)

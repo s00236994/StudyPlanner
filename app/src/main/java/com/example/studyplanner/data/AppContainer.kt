@@ -4,6 +4,7 @@ import android.content.Context
 
 interface AppContainer {
     val studyPlannerRepository: StudyPlannerRepository
+    val reminderRepository: ReminderRepository
 }
 
 class AppDataContainer(private val context: Context) : AppContainer {
@@ -16,4 +17,7 @@ class AppDataContainer(private val context: Context) : AppContainer {
             database.studySessionDao()
         )
     }
+
+    override val reminderRepository: ReminderRepository = WorkManagerReminderRepository(context)
+
 }

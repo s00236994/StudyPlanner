@@ -84,4 +84,8 @@
     <string name="camera_unavailable">Camera unavailable</string>
     <string name="photo_capture_failed">Photo capture failed</string>
     <string name="assignment_photo">Assignment photo</string>
+
+    <!-- Reminders -->
+    <string name="reminder_set">Reminder set for %s</string>
+
 </resources>
