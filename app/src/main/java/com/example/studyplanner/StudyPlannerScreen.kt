@@ -47,6 +47,7 @@ import com.example.studyplanner.ui.focus.FocusScreen
 import com.example.studyplanner.ui.focus.FocusViewModel
 import com.example.studyplanner.ui.focus.formatTime
 import com.example.studyplanner.ui.home.DashboardScreen
+import com.example.studyplanner.ui.home.HomeViewModel
 import com.example.studyplanner.ui.module.ModuleEntryScreen
 import com.example.studyplanner.ui.module.ModulesScreen
 import com.example.studyplanner.ui.module.ModulesViewModel
@@ -226,9 +227,12 @@ fun StudyPlannerApp(
                 modifier = Modifier.weight(1f)
             ) {
                 composable(route = StudyPlannerScreen.Dashboard.name) {
+                    val homeViewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                    val homeUiState by homeViewModel.homeUiState.collectAsState()
+                    val modulesUiState by homeViewModel.modulesUiState.collectAsState()
                     DashboardScreen(
-                        assignments = Datasource().loadAssignments(),
-                        modules = Datasource().loadModules(),
+                        assignments = homeUiState.assignmentList,
+                        modules = modulesUiState.moduleList,
                         focusMinutes = 275,
                         modifier = Modifier.fillMaxSize(),
                         onAssignmentClick = {
@@ -238,9 +242,12 @@ fun StudyPlannerApp(
                     )
                 }
                 composable(route = StudyPlannerScreen.Assignments.name) {
+                    val homeViewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                    val homeUiState by homeViewModel.homeUiState.collectAsState()
+                    val modulesUiState by homeViewModel.modulesUiState.collectAsState()
                     AssignmentList(
-                        assignments = Datasource().loadAssignments(),
-                        modules = Datasource().loadModules(),
+                        assignments = homeUiState.assignmentList,
+                        modules = modulesUiState.moduleList,
                         modifier = Modifier.fillMaxSize(),
                         onAssignmentClick = {
                             viewModel.selectAssignment(it)
