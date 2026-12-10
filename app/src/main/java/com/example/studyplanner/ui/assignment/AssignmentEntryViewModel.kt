@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
+// ViewModel for the Add Assignment screen. Holds the form values, checks them,
+// saves the assignment to Room and starts a WorkManager reminder
 class AssignmentEntryViewModel(
     private val studyPlannerRepository: StudyPlannerRepository,
     private val reminderRepository: ReminderRepository

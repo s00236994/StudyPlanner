@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
+// ViewModel for the Dashboard and Assignments screens
+// Turns Room Flows into StateFlows that Compose can collect
 class HomeViewModel(studyPlannerRepository: StudyPlannerRepository) : ViewModel() {
 
     val homeUiState: StateFlow<HomeUiState> =

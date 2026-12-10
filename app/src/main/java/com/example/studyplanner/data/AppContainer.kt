@@ -2,6 +2,7 @@ package com.example.studyplanner.data
 
 import android.content.Context
 
+// dependency container. Creates the repositories once so every ViewModel shares them
 interface AppContainer {
     val studyPlannerRepository: StudyPlannerRepository
     val reminderRepository: ReminderRepository

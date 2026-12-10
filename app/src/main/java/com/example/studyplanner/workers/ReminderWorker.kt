@@ -5,6 +5,8 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.studyplanner.R
 
+// WorkManager worker -  Runs in the background and shows
+// a "Reminder set" notification for the assignment that was just saved
 class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {

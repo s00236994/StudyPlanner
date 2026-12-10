@@ -2,6 +2,8 @@ package com.example.studyplanner.data
 
 import kotlinx.coroutines.flow.Flow
 
+//viewModels only talk to this, not to the DAOs directly
+// which keeps the UI separate from where the data comes from
 interface StudyPlannerRepository {
 
     fun getAllModulesStream(): Flow<List<Module>>

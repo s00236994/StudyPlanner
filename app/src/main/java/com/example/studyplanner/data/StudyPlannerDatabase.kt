@@ -17,9 +17,12 @@ abstract class StudyPlannerDatabase : RoomDatabase() {
     abstract fun studySessionDao(): StudySessionDao
 
     companion object {
+        // holds the single open database. @Volatile makes sure every thread sees the latest value
         @Volatile
         private var Instance: StudyPlannerDatabase? = null
 
+        // returns the existing database, or creates it the first time
+        // synchronized stops two threads creating two databases at once
         fun getDatabase(context: Context): StudyPlannerDatabase {
             return Instance ?: synchronized(this) {
                 Room.databaseBuilder(

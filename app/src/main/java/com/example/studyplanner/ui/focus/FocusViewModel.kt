@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
+// ViewModel for the Focus screen. Runs the 25 minute timer, reacts to the
+// accelerometer and light sensor, and saves the finished session to Room
 class FocusViewModel(
     savedStateHandle: SavedStateHandle,
     private val studyPlannerRepository: StudyPlannerRepository
